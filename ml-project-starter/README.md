@@ -36,4 +36,25 @@ This model predicts whether a student **needs help (`0`)** or is **likely okay (
 - **Metric:** accuracy.
 - **Test accuracy:** `1.0`.
 
+```text
+Column names: ['hours_studied', 'classes_attended', 'study_mode', 'status_text', 'needs_help_status']
+Split: 80% train (24 rows), 20% test (6 rows), random_state=42
+Metric: accuracy
+Test accuracy: 1.0
+New student prediction: 0
+```
+
 > Note: Because this is a small, synthetic, easily separable dataset with only 6 held-out test rows, treat `1.0` as confirmation that the leakage-free pipeline works—not as proof of real-world accuracy.
+
+## How to Run
+
+```bash
+pip install -r requirements.txt
+python train.py
+```
+
+To compare multiple classification model families on the same split:
+
+```bash
+python compare_models.py
+```
