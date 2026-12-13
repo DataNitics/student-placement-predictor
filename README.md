@@ -1,38 +1,69 @@
-# Tiny ML Shape — Student Status Classifier
+# Student Status Classifier — ML Practice Repo
 
-This small practice project predicts whether a student **needs help (`0`)** or is **likely okay (`1`)** based on their study hours and class attendance.
+A complete, reproducible machine learning starter repository predicting whether a student **needs help (`0`)** or is **likely okay (`1`)** before exams based on study hours, class attendance, and study mode.
+
+## Problem Card
+
+- **Task:** Binary classification (`0` = needs help, `1` = likely okay)
+- **Rows:** One student per row
+- **Goal:** Flag students who may need extra support early enough to step in
+- **Frameworks used:** `scikit-learn` (main project) and `torch` / PyTorch (separate experiment folder)
+
+## Repository Structure
+
+| Path | Purpose |
+| --- | --- |
+| [`train.py`](train.py) | Root starter script (`DecisionTreeClassifier` on `data/students.csv`) |
+| [`data/students.csv`](data/students.csv) | 30-row synthetic CSV (clean numeric features) |
+| [`requirements.txt`](requirements.txt) | Root dependencies (`scikit-learn`, `pandas`) |
+| [`ml-project-starter/`](ml-project-starter/) | Main leakage-free scikit-learn pipeline (`Pipeline` + `ColumnTransformer`) |
+| [`ml-project-starter/data/students_raw.csv`](ml-project-starter/data/students_raw.csv) | 30-row synthetic raw CSV (includes missing values, text category, and leakage column) |
+| [`ml-project-starter/train.py`](ml-project-starter/train.py) | Marked 7-step flow: `[LOAD]` → `[X/y]` → `[SPLIT]` → `[MODEL]` → `[FIT]` → `[PREDICT]` → `[METRIC]` |
+| [`ml-project-starter/compare_models.py`](ml-project-starter/compare_models.py) | Side-by-side comparison of 4 scikit-learn classification model families on the same split |
+| [`ml-project-starter/notes.md`](ml-project-starter/notes.md) | 30-second pitch, feasibility check, and problem card notes |
+| [`torch-experiment/train_torch.py`](torch-experiment/train_torch.py) | Separate PyTorch (`torch 2.15.0+cpu`) neural network experiment on the same split |
 
 ## Dataset Source
 
-The dataset at [`data/students.csv`](data/students.csv) is a **synthetic CSV created manually for this repository** (30 rows: 15 labeled `0`, 15 labeled `1`). It expands the tiny 4-row example so the model can be evaluated on a separate train/test split.
+Both [`data/students.csv`](data/students.csv) and [`ml-project-starter/data/students_raw.csv`](ml-project-starter/data/students_raw.csv) are **synthetic CSVs created manually for this repository** (30 rows each: 15 labeled `0`, 15 labeled `1`).
 
-Because this is a small, synthetic, and easily separable dataset, treat the results as a check that the ML pipeline runs—**not** as proof of real-world prediction accuracy.
+> **Honest reporting note:** Because both datasets are small, synthetic, and easily separable, high test accuracy confirms the pipelines run correctly without leakage—it is **not** proof of real-world prediction accuracy.
 
-## Features and Label
+## Features, Leakage Check, and Label
 
-| Column | Role | Description |
+| Column | Role | Notes |
 | --- | --- | --- |
-| `hours_studied` | Feature | Weekly hours spent studying |
+| `hours_studied` | Feature | Weekly hours spent studying (2 missing in `students_raw.csv`, imputed with train median) |
 | `classes_attended` | Feature | Number of classes attended |
-| `needs_help_status` | Label | Target class: `0` = needs help, `1` = likely okay |
+| `study_mode` | Feature | `solo`, `group`, or `mixed` in `students_raw.csv` (2 missing → `"unknown"`, one-hot encoded) |
+| `status_text` | **Dropped (leakage)** | Directly reveals the label in `students_raw.csv` |
+| `student_id` | **Dropped (ID)** | Excluded cleanly if present |
+| `needs_help_status` | **Label (`y`)** | `0` = needs help, `1` = likely okay |
 
-## Training & Evaluation Code
+## Summary of All Test Results
 
-[`train.py`](train.py):
-1. Loads `data/students.csv` with `pandas`.
-2. Splits the data into training (21 rows) and held-out test (9 rows) sets using `train_test_split(..., test_size=0.3, random_state=42, stratify=y)`.
-3. Trains a scikit-learn `DecisionTreeClassifier(random_state=42)` on the training split.
-4. Prints test-set evaluation metrics (accuracy, confusion matrix, and classification report).
-5. Prints a prediction for a sample new student (`hours_studied=3`, `classes_attended=5`).
+All splits use `random_state=42` and `stratify=y`. Preprocessing (`SimpleImputer`, `StandardScaler`, `OneHotEncoder`) in `ml-project-starter/` and `torch-experiment/` is fit on **`X_train` only**.
 
-## How to Run
+| Script | Dataset | Split | Model Family | Metric | Test Score | Sample Prediction (`[3, 5]` / `solo`) |
+| --- | --- | --- | --- | --- | --- | --- |
+| [`train.py`](train.py) | `data/students.csv` | 70/30 (21/9) | `DecisionTreeClassifier` | Accuracy | **`1.00`** | `0` (needs help) |
+| [`ml-project-starter/train.py`](ml-project-starter/train.py) | `students_raw.csv` | 80/20 (24/6) | `LogisticRegression` (baseline) | Accuracy | **`1.0`** | `0` |
+| [`ml-project-starter/compare_models.py`](ml-project-starter/compare_models.py) | `students_raw.csv` | 80/20 (24/6) | `LogisticRegression` | Accuracy | **`1.0`** | — |
+| [`ml-project-starter/compare_models.py`](ml-project-starter/compare_models.py) | `students_raw.csv` | 80/20 (24/6) | `DecisionTreeClassifier` | Accuracy | **`1.0`** | — |
+| [`ml-project-starter/compare_models.py`](ml-project-starter/compare_models.py) | `students_raw.csv` | 80/20 (24/6) | `RandomForestClassifier` | Accuracy | **`1.0`** | — |
+| [`ml-project-starter/compare_models.py`](ml-project-starter/compare_models.py) | `students_raw.csv` | 80/20 (24/6) | `KNeighborsClassifier (k=5)` | Accuracy | **`1.0`** | — |
+| [`torch-experiment/train_torch.py`](torch-experiment/train_torch.py) | `students_raw.csv` | 80/20 (24/6) | PyTorch `nn.Sequential` (100 epochs) | Accuracy | **`1.0`** | `0` (prob: `0.017`) |
 
-```bash
-pip install -r requirements.txt
-python train.py
-```
+*(Before switching to the leakage-free `Pipeline`, an earlier `DecisionTreeClassifier` run on `students_raw.csv` with a 70/30 split scored `0.89` on 9 held-out rows.)*
 
-## Example Output
+### Final Model Choice
+
+- **Selected baseline:** `LogisticRegression(max_iter=1000)` inside a scikit-learn `Pipeline` ([`ml-project-starter/train.py`](ml-project-starter/train.py)).
+- **Why:** All models tied at `1.0` on the small 30-row synthetic dataset, so the simplest interpretable baseline is kept until evaluated on a larger, noisier real dataset.
+
+## Detailed Test Outputs
+
+### 1. Root Starter (`python train.py`)
 
 ```text
 Dataset size: 30 rows (21 train, 9 test)
@@ -53,4 +84,57 @@ likely okay (1)       1.00      1.00      1.00         4
    weighted avg       1.00      1.00      1.00         9
 
 New student prediction ({'hours_studied': 3, 'classes_attended': 5}): 0 (needs help)
+```
+
+### 2. Leakage-Free Pipeline (`python ml-project-starter/train.py`)
+
+```text
+Column names: ['hours_studied', 'classes_attended', 'study_mode', 'status_text', 'needs_help_status']
+Split: 80% train (24 rows), 20% test (6 rows), random_state=42
+Metric: accuracy
+Test accuracy: 1.0
+New student prediction: 0
+```
+
+### 3. Model Family Comparison (`python ml-project-starter/compare_models.py`)
+
+```text
+Split: 80% train (24 rows), 20% test (6 rows), random_state=42
+Metric: accuracy
+
+LogisticRegression (baseline)                    -> Test accuracy: 1.0
+DecisionTreeClassifier (interpretable rules)     -> Test accuracy: 1.0
+RandomForestClassifier (ensemble)                -> Test accuracy: 1.0
+KNeighborsClassifier (similar rows)              -> Test accuracy: 1.0
+```
+
+### 4. PyTorch Experiment (`python torch-experiment/train_torch.py`)
+
+```text
+Epoch   1/100 - Train Loss: 0.6767
+Epoch  50/100 - Train Loss: 0.0004
+Epoch 100/100 - Train Loss: 0.0002
+
+Split: 80% train (24 rows), 20% test (6 rows), random_state=42
+Metric: accuracy
+Test accuracy: 1.0
+New student prediction: 0 (probability: 0.017)
+```
+
+## How to Run
+
+### Main scikit-learn scripts
+
+```bash
+pip install -r requirements.txt
+python train.py
+python ml-project-starter/train.py
+python ml-project-starter/compare_models.py
+```
+
+### PyTorch experiment
+
+```bash
+pip install -r torch-experiment/requirements.txt
+python torch-experiment/train_torch.py
 ```
