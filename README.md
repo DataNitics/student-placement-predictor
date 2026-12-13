@@ -121,20 +121,62 @@ Test accuracy: 1.0
 New student prediction: 0 (probability: 0.017)
 ```
 
-## How to Run
+## Setup & How to Run
 
-### Main scikit-learn scripts
+### Prerequisites
+
+- **Python:** 3.12+ (tested with `Python 3.12.7`)
+- **Git**
+
+### 1. Clone the repository and enter the project folder
+
+```bash
+git clone https://github.com/DataNitics/student-placement-predictor.git
+cd student-placement-predictor
+```
+
+### 2. Create and activate a virtual environment (recommended)
+
+**Windows (PowerShell):**
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+**macOS / Linux:**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Install main dependencies (`scikit-learn` & `pandas`)
 
 ```bash
 pip install -r requirements.txt
+```
+
+### 4. Run the main scikit-learn scripts (from the repo root)
+
+```bash
+# Root starter script (DecisionTreeClassifier on data/students.csv)
 python train.py
+
+# Leakage-free pipeline (LogisticRegression on ml-project-starter/data/students_raw.csv)
 python ml-project-starter/train.py
+
+# Compare 4 classification model families on the same split
 python ml-project-starter/compare_models.py
 ```
 
-### PyTorch experiment
+### 5. Run the PyTorch experiment (optional)
 
 ```bash
-pip install -r torch-experiment/requirements.txt
-python torch-experiment/train_torch.py
+cd torch-experiment
+pip install -r requirements.txt
+python train_torch.py
+cd ..
 ```
+
+*(Note: `torch-experiment/requirements.txt` pins `torch==2.15.0+cpu`; if your pip index does not resolve `+cpu` automatically, install CPU PyTorch from `https://download.pytorch.org/whl/cpu`.)*
