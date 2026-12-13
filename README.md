@@ -22,6 +22,8 @@ A complete, reproducible machine learning starter repository predicting whether 
 | [`ml-project-starter/compare_models.py`](ml-project-starter/compare_models.py) | Side-by-side comparison of 4 scikit-learn classification model families on the same split |
 | [`ml-project-starter/notes.md`](ml-project-starter/notes.md) | 30-second pitch, feasibility check, and problem card notes |
 | [`torch-experiment/train_torch.py`](torch-experiment/train_torch.py) | Separate PyTorch (`torch 2.15.0+cpu`) neural network experiment on the same split |
+| [`regression-projects/exam_score_regression.py`](regression-projects/exam_score_regression.py) | Regression project predicting continuous exam score (0–100) |
+| [`regression-projects/house_rent_regression.py`](regression-projects/house_rent_regression.py) | Regression project predicting monthly house rent (INR) with mixed numeric + categorical features |
 
 ## Dataset Source
 
@@ -53,6 +55,8 @@ All splits use `random_state=42` and `stratify=y`. Preprocessing (`SimpleImputer
 | [`ml-project-starter/compare_models.py`](ml-project-starter/compare_models.py) | `students_raw.csv` | 80/20 (24/6) | `RandomForestClassifier` | Accuracy | **`1.0`** | — |
 | [`ml-project-starter/compare_models.py`](ml-project-starter/compare_models.py) | `students_raw.csv` | 80/20 (24/6) | `KNeighborsClassifier (k=5)` | Accuracy | **`1.0`** | — |
 | [`torch-experiment/train_torch.py`](torch-experiment/train_torch.py) | `students_raw.csv` | 80/20 (24/6) | PyTorch `nn.Sequential` (100 epochs) | Accuracy | **`1.0`** | `0` (prob: `0.017`) |
+| [`regression-projects/exam_score_regression.py`](regression-projects/exam_score_regression.py) | `exam_scores.csv` | 80/20 (32/8) | `LinearRegression` | MAE / RMSE / R² | **`0.866` / `1.032` / `0.994`** | `71.6 / 100` |
+| [`regression-projects/house_rent_regression.py`](regression-projects/house_rent_regression.py) | `house_rents.csv` | 80/20 (32/8) | `LinearRegression` | MAE / RMSE / R² | **`INR 2,746.68` / `INR 3,265.94` / `0.939`** | `INR 20,182/mo` |
 
 *(Before switching to the leakage-free `Pipeline`, an earlier `DecisionTreeClassifier` run on `students_raw.csv` with a 70/30 split scored `0.89` on 9 held-out rows.)*
 
@@ -119,6 +123,33 @@ Split: 80% train (24 rows), 20% test (6 rows), random_state=42
 Metric: accuracy
 Test accuracy: 1.0
 New student prediction: 0 (probability: 0.017)
+```
+
+### 5. Exam Score Regression (`python regression-projects/exam_score_regression.py`)
+
+```text
+Project: Exam Score Predictor (Regression)
+Dataset: 40 rows (32 train, 8 test), random_state=42
+Features: ['hours_studied', 'classes_attended', 'assignments_pct', 'sleep_hours']
+Target: exam_score
+MAE:  0.866 points
+RMSE: 1.032 points
+R2:   0.994
+Sample prediction ({'hours_studied': 5.0, 'classes_attended': 8.0, 'assignments_pct': 78.0, 'sleep_hours': 7.0}): 71.6 / 100
+```
+
+### 6. House Rent Regression (`python regression-projects/house_rent_regression.py`)
+
+```text
+Project: House Rent Predictor (Regression)
+Dataset: 40 rows (32 train, 8 test), random_state=42
+Numeric features: ['area_sqft', 'bedrooms', 'distance_km']
+Categorical features: ['city_tier']
+Target: monthly_rent_inr
+MAE:  INR 2,746.68
+RMSE: INR 3,265.94
+R2:   0.939
+Sample prediction ({'area_sqft': 1000, 'bedrooms': 2, 'distance_km': 5.0, 'city_tier': 'tier2'}): INR 20,182/month
 ```
 
 ## Setup & How to Run
